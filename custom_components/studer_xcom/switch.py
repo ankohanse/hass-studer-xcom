@@ -90,7 +90,7 @@ class StuderSwitch(CoordinatorEntity, SwitchEntity, StuderEntity):
                 attr_val = value
                 
             case StuderDataType.ENUM16 | StuderDataType.ENUM32:
-                attr_val = self._entity.datapoint.enum_options.values.get(value, value)
+                attr_val = value
 
             case _:
                 _LOGGER.error(f"Unexpected format ({self._entity.datapoint.data_type}) for a select entity")
@@ -127,17 +127,22 @@ class StuderSwitch(CoordinatorEntity, SwitchEntity, StuderEntity):
 
         match self._entity.datapoint.data_type:
             case StuderDataType.BOOL:
-                data_val = 1
+                entity_key = None
+                entity_value = 1
+
             case StuderDataType.ENUM16 | StuderDataType.ENUM32:
-                data_val = next((k for k,v in self._entity.datapoint.enum_options.items() if k in SWITCH_VALUES_ON or v in SWITCH_VALUES_ON), None)
+                # Resolve enum key and value
+                entity_key,entity_value = next(( (k,v) for k,v in self._entity.datapoint.enum_options.items() if k in SWITCH_VALUES_ON or v in SWITCH_VALUES_ON), (None,None))
+
             case _:
                 _LOGGER.error(f"Unexpected format ({self._entity.datapoint.data_type}) for a select entity")
-                data_val = None
+                entity_value = None
                 
-        if data_val is not None:
-            _LOGGER.info(f"Set {self.entity_id} to ON ({data_val})")
-            
-            success = await self._coordinator.async_modify_data(self._entity, data_val)
+        if entity_value is not None:
+            _LOGGER.info(f"Set {self.entity_id} to ON ({entity_key if entity_key else entity_value})")
+
+            # Inner api expects the value and will automatically resolve the key if it is an enum
+            success = await self._coordinator.async_modify_data(self._entity, entity_value)
             if success:
                 self._update_value(force=True)
                 self.async_write_ha_state()
@@ -148,17 +153,22 @@ class StuderSwitch(CoordinatorEntity, SwitchEntity, StuderEntity):
 
         match self._entity.datapoint.data_type:
             case StuderDataType.BOOL:
-                data_val = 0
+                entity_key = None
+                entity_value = 0
+
             case StuderDataType.ENUM16 | StuderDataType.ENUM32:
-                data_val = next((k for k,v in self._entity.datapoint.enum_options.items() if k in SWITCH_VALUES_OFF or v in SWITCH_VALUES_OFF), None)
+                # Resolve enum key and value
+                entity_key,entity_value = next(( (k,v) for k,v in self._entity.datapoint.enum_options.items() if k in SWITCH_VALUES_OFF or v in SWITCH_VALUES_OFF), (None,None))
+
             case _:
                 _LOGGER.error(f"Unexpected format ({self._entity.datapoint.data_type}) for a select entity")
                 data_val = None
 
-        if data_val is not None:
-            _LOGGER.info(f"Set {self.entity_id} to OFF ({data_val})")
+        if entity_value is not None:
+            _LOGGER.info(f"Set {self.entity_id} to OFF ({entity_key if entity_key else entity_value})")
             
-            success = await self._coordinator.async_modify_data(self._entity, data_val)
+            # Inner api expects the value and will automatically resolve the key if it is an enum
+            success = await self._coordinator.async_modify_data(self._entity, entity_value)
             if success:
                 self._update_value(force=True)
                 self.async_write_ha_state()

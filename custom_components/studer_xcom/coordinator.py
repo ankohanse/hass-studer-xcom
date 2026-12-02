@@ -65,6 +65,7 @@ from .const import (
 )
 from pystudershared import (
     AsyncStuderApi,
+    StuderDataType,
     StuderDataset,
     StuderDatapoint,
     StuderDeviceFamilies,
@@ -744,7 +745,16 @@ class StuderCoordinator(DataUpdateCoordinator[dict[str,StuderEntityData]]):
         
         modified_params = self._cache.get(MODIFIED_PARAMS, {})
 
-        return modified_params.get(entity.object_id, None)
+        modified_value = modified_params.get(entity.object_id, None)
+        if modified_value is None:
+            return None
+
+        # Older cached parameter possibly still hold the enum key and not the enum value. Resolve here.
+        if entity.datapoint.data_type in [StuderDataType.ENUM16, StuderDataType.ENUM32]:
+            # Try to find the enum value by key, if not found assumes it was already the enum value
+            modified_value = entity.datapoint.enum_value(modified_value)
+
+        return modified_value
 
 
     async def _setModified(self, entity: StuderEntityData, value: Any):

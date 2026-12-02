@@ -82,9 +82,7 @@ class StuderSelect(CoordinatorEntity, SelectEntity, StuderEntity):
         if self._entity.datapoint.data_type != StuderDataType.ENUM16 and self._entity.datapoint.data_type != StuderDataType.ENUM32:
             _LOGGER.error(f"Unexpected format ({self._entity.datapoint.data_type}) for a select entity")
 
-        value = self._entity.valueModified if self._entity.valueModified is not None else self._entity.value
-
-        attr_val = self._entity.datapoint.enum_options.get(str(value), value) if value!=None else None
+        attr_val = self._entity.valueModified if self._entity.valueModified is not None else self._entity.value
 
         # update value if it has changed
         changed = False
@@ -104,11 +102,14 @@ class StuderSelect(CoordinatorEntity, SelectEntity, StuderEntity):
     async def async_select_option(self, option: str) -> None:
         """Change the selected option"""
 
-        data_val = next((k for k,v in self._entity.datapoint.enum_options.items() if v == option), None)
-        if data_val is not None:
-            _LOGGER.info(f"Set {self.entity_id} to {option} ({data_val})")
-                
-            success = await self._coordinator.async_modify_data(self._entity, data_val)
+        # Resolve enum key and value
+        entity_key,entity_value = next(( (k,v) for k,v in self._entity.datapoint.enum_options.items() if v == option), (None,None) )
+
+        if entity_value is not None:
+            _LOGGER.info(f"Set {self.entity_id} to {entity_value} ({entity_key})")
+
+            # Inner api expects the value and will automatically resolve the key if it is an enum
+            success = await self._coordinator.async_modify_data(self._entity, entity_value)
             if success:
                 self._update_value(force=True)
                 self.async_write_ha_state()

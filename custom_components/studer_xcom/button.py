@@ -87,10 +87,10 @@ class StuderButton(CoordinatorEntity, ButtonEntity, StuderEntity):
     async def async_press(self) -> None:
         """Press the button."""
 
-        data_val = 1
-        _LOGGER.info(f"Set {self.entity_id} to Signal ({data_val})")
+        entity_val = 1
+        _LOGGER.info(f"Set {self.entity_id} to Signal ({entity_val})")
             
-        success = await self._coordinator.async_modify_data(self._entity, data_val)
+        success = await self._coordinator.async_modify_data(self._entity, entity_val)
         if success:
             self._update_value(force=True)
             self.async_write_ha_state()
