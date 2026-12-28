@@ -376,7 +376,7 @@ class StuderCoordinator(DataUpdateCoordinator[dict[str,StuderEntityData]]):
             case PRODUCTS.NEXT:
                 gw_host_id = self._next_gw_host.replace(".","_") if self._next_gw_host is not None else None
                 
-                self._api: AsyncStuderApi = AsyncNextApi(host=self._next_gw_host, port=self._next_gw_port)
+                self._api: AsyncStuderApi = AsyncNextApi(host=self._next_gw_host, port=self._next_gw_port, flags=NEXT_FAMILIES_FLAGS)
                 self._object_id_base = StuderCoordinator.create_id(gw_host_id)                            # Base for object_id
                 self._unique_id_base = StuderCoordinator.create_id(self._gateway_info.guid or gw_host_id) # Base for internal unique_id
                 self._device_id_base = StuderCoordinator.create_id(self._gateway_info.guid or gw_host_id) # Base for device_id

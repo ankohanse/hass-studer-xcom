@@ -69,11 +69,14 @@ DEFAULT_NEXT_FAMILY_NUMBERS = {
     "bat": [318,320,326,329,342,344,346],
     "acs": [0,2,6,8,24,36,1815],
     "flx": [],
-    "nx1": [2700,2702,3001,3107,3301,3307],
+    "nx1": [2700,2702,3001,3007,3301,3307],
     "nx3": [5100,5102,6900,6902,8101,8107,8401,8407],
     "nxg": [4500],
     "pwr": [300,302,304,324,326,328],
-    "tst": [840,841,842,843,844]
+    # Uncomment for testing
+    #"tst1": [840,841,842,843,844],
+    #"tst2": [3910,3911,3924],
+    #"tst3": [3804,3810,3814],
 }
 DEFAULT_PRODUCT_FAMILY_NUMBERS = {
     PRODUCTS.XCOM: DEFAULT_XCOM_FAMILY_NUMBERS,
@@ -157,9 +160,8 @@ DIAGNOSTICS_REDACT = { 'conf_secret1', 'conf_secret2' }
 
 # Testing
 # (uncomment if needed)
-NEXT_FAMILIES_FLAGS = { NextDeviceFamiliesFlag.ADD_TEST: True }
-NEXT_DATASET_FLAGS = { NextDatasetFlag.ADD_TEST: True }
+# NEXT_FAMILIES_FLAGS = { NextDeviceFamiliesFlag.ADD_TEST: True }
+# NEXT_DATASET_FLAGS = { NextDatasetFlag.ADD_TEST: True }
 #
-# NEXT_FAMILIES_FLAGS = {}
-# NEXT_DATASET_FLAGS = {}
-
+NEXT_FAMILIES_FLAGS = {}
+NEXT_DATASET_FLAGS = {}

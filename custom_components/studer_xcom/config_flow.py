@@ -542,9 +542,9 @@ class StuderFlowHandler(ConfigEntryBaseFlow):
                     xcom_voltage_dc=self._xcom_voltage_dc, 
                     xcom_port=self._xcom_port, 
                 )
+                self._families = await XcomDeviceFamilies.async_get_instance()
                 self._dataset = await XcomDataset.async_get_instance(self._xcom_voltage_ac, self._xcom_voltage_dc)
                 self._discover = AsyncXcomDiscover(self._coordinator._api, self._dataset)
-                self._families = await XcomDeviceFamilies.async_get_instance()
 
             case PRODUCTS.NEXT:
                 self._coordinator = await StuderCoordinatorFactory.async_create_temp(
